@@ -1,0 +1,248 @@
+{
+  "minecraft:bat": {
+    "texture": "minecraft:textures/entity/bat.png",
+    "parts": [[6, 6, 6, 6, 1, 2, 6, 6], [25, 1, 3, 3, 0, 0, 3, 3], [25, 1, 3, 3, 5, 0, 3, 3]]
+  },
+  "minecraft:bee": {
+    "texture": "minecraft:textures/entity/bee/bee.png",
+    "parts": [[10, 10, 7, 7, 0, 1, 7, 7]]
+  },
+  "minecraft:blaze": {
+    "texture": "minecraft:textures/entity/blaze.png",
+    "parts": [[8, 8, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:cat": {
+    "texture": "minecraft:textures/entity/cat/tabby.png",
+    "parts": [[5, 5, 5, 4, 1, 2, 5, 4], [2, 26, 3, 2, 2, 4, 3, 2], [1, 11, 1, 1, 1, 1, 1, 1], [1, 11, 1, 1, 5, 1, 1, 1]]
+  },
+  "minecraft:cave_spider": {
+    "texture": "minecraft:textures/entity/spider/cave_spider.png",
+    "parts": [[40, 12, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:chicken": {
+    "texture": "minecraft:textures/entity/chicken.png",
+    "parts": [[3, 3, 4, 6, 2, 1, 4, 6], [16, 2, 4, 2, 2, 3, 4, 2]]
+  },
+  "minecraft:cow": {
+    "texture": "minecraft:textures/entity/cow/cow.png",
+    "parts": [[6, 6, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:creeper": {
+    "texture": "minecraft:textures/entity/creeper/creeper.png",
+    "parts": [[8, 8, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:dolphin": {
+    "texture": "minecraft:textures/entity/dolphin.png",
+    "parts": [[6, 6, 8, 7, 0, 1, 8, 7]]
+  },
+  "minecraft:donkey": {
+    "texture": "minecraft:textures/entity/horse/donkey.png",
+    "parts": [[0, 20, 7, 5, 0, 1, 8, 6]]
+  },
+  "minecraft:drowned": {
+    "texture": "minecraft:textures/entity/zombie/drowned.png",
+    "parts": [[8, 8, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:elder_guardian": {
+    "texture": "minecraft:textures/entity/guardian_elder.png",
+    "parts": [[16, 16, 12, 12, 0, 0, 8, 8], [9, 1, 2, 2, 3, 3, 2, 2]]
+  },
+  "minecraft:enderman": {
+    "texture": "minecraft:textures/entity/enderman/enderman.png",
+    "parts": [[8, 8, 8, 8, 0, 0, 8, 8], [8, 8, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:evoker": {
+    "texture": "minecraft:textures/entity/illager/evoker.png",
+    "parts": [[8, 10, 8, 8, 0, 0, 8, 8], [26, 2, 2, 4, 3, 4, 2, 4]]
+  },
+  "minecraft:fox": {
+    "texture": "minecraft:textures/entity/fox/fox.png",
+    "parts": [[7, 11, 8, 6, 0, 2, 8, 6], [9, 21, 4, 2, 2, 6, 4, 2], [9, 2, 2, 2, 0, 0, 2, 2], [16, 2, 2, 2, 6, 0, 2, 2]]
+  },
+  "minecraft:ghast": {
+    "texture": "minecraft:textures/entity/ghast/ghast.png",
+    "parts": [[16, 16, 16, 16, 0, 0, 8, 8]]
+  },
+  "minecraft:giant": {
+    "texture": "minecraft:textures/entity/zombie/zombie.png",
+    "parts": [[8, 8, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:guardian": {
+    "texture": "minecraft:textures/entity/guardian.png",
+    "parts": [[16, 16, 12, 12, 0, 0, 8, 8], [9, 1, 2, 2, 3, 3, 2, 2]]
+  },
+  "minecraft:hoglin": {
+    "texture": "minecraft:textures/entity/hoglin/hoglin.png",
+    "parts": [[80, 20, 14, 6, 0, 2, 8, 4]]
+  },
+  "minecraft:horse": {
+    "texture": "minecraft:textures/entity/horse/horse_brown.png",
+    "parts": [[0, 20, 7, 5, 0, 1, 8, 6]]
+  },
+  "minecraft:husk": {
+    "texture": "minecraft:textures/entity/zombie/husk.png",
+    "parts": [[8, 8, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:illusioner": {
+    "texture": "minecraft:textures/entity/illager/illusioner.png",
+    "parts": [[8, 10, 8, 8, 0, 0, 8, 8], [26, 2, 2, 4, 3, 4, 2, 4]]
+  },
+  "minecraft:iron_golem": {
+    "texture": "minecraft:textures/entity/iron_golem/iron_golem.png",
+    "parts": [[8, 9, 8, 8, 0, 0, 8, 8], [26, 2, 2, 4, 3, 4, 2, 4]]
+  },
+  "minecraft:llama": {
+    "texture": "minecraft:textures/entity/llama/creamy.png",
+    "parts": [[6, 20, 8, 8, 0, 0, 8, 8], [9, 9, 4, 4, 2, 3, 4, 4]]
+  },
+  "minecraft:magma_cube": {
+    "texture": "minecraft:textures/entity/slime/magmacube.png",
+    "parts": [[8, 8, 8, 2, 0, 0, 8, 2], [32, 18, 8, 1, 0, 2, 8, 1], [32, 27, 8, 1, 0, 3, 8, 1], [8, 12, 8, 4, 0, 4, 8, 4]]
+  },
+  "minecraft:mooshroom": {
+    "texture": "minecraft:textures/entity/cow/red_mooshroom.png",
+    "parts": [[6, 6, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:mule": {
+    "texture": "minecraft:textures/entity/horse/mule.png",
+    "parts": [[0, 20, 7, 5, 0, 1, 8, 6]]
+  },
+  "minecraft:ocelot": {
+    "texture": "minecraft:textures/entity/cat/ocelot.png",
+    "parts": [[5, 5, 5, 4, 1, 2, 5, 4], [2, 26, 3, 2, 2, 4, 3, 2], [1, 11, 1, 1, 1, 1, 1, 1], [1, 11, 1, 1, 5, 1, 1, 1]]
+  },
+  "minecraft:panda": {
+    "texture": "minecraft:textures/entity/panda/panda.png",
+    "parts": [[9, 15, 13, 10, 0, 1, 8, 7]]
+  },
+  "minecraft:pig": {
+    "texture": "minecraft:textures/entity/pig/pig.png",
+    "parts": [[8, 8, 8, 8, 0, 0, 8, 8], [17, 17, 4, 3, 2, 4, 4, 3]]
+  },
+  "minecraft:piglin": {
+    "texture": "minecraft:textures/entity/piglin/piglin.png",
+    "parts": [[9, 8, 8, 8, 0, 0, 8, 8], [32, 2, 4, 4, 2, 4, 4, 4]]
+  },
+  "minecraft:piglin_brute": {
+    "texture": "minecraft:textures/entity/piglin/piglin_brute.png",
+    "parts": [[9, 8, 8, 8, 0, 0, 8, 8], [32, 2, 4, 4, 2, 4, 4, 4]]
+  },
+  "minecraft:pillager": {
+    "texture": "minecraft:textures/entity/illager/pillager.png",
+    "parts": [[8, 10, 8, 8, 0, 0, 8, 8], [26, 2, 2, 4, 3, 4, 2, 4]]
+  },
+  "minecraft:polar_bear": {
+    "texture": "minecraft:textures/entity/bear/polarbear.png",
+    "parts": [[7, 7, 7, 7, 0, 1, 7, 7], [2, 46, 5, 3, 1, 5, 5, 3]]
+  },
+  "minecraft:rabbit": {
+    "texture": "minecraft:textures/entity/rabbit/brown.png",
+    "parts": [[37, 5, 5, 4, 1, 4, 5, 4], [53, 1, 2, 4, 1, 0, 2, 4], [59, 1, 2, 4, 4, 0, 2, 4]]
+  },
+  "minecraft:ravager": {
+    "texture": "minecraft:textures/entity/illager/ravager.png",
+    "parts": [[16, 16, 16, 20, 1, 0, 6, 8]]
+  },
+  "minecraft:sheep": {
+    "texture": "minecraft:textures/entity/sheep/sheep.png",
+    "background": "e9e9e9",
+    "parts": [[8, 8, 6, 6, 1, 1, 6, 6]]
+  },
+  "minecraft:shulker": {
+    "texture": "minecraft:textures/entity/shulker/shulker.png",
+    "parts": [[6, 58, 6, 6, 1, 1, 6, 6]]
+  },
+  "minecraft:skeleton": {
+    "texture": "minecraft:textures/entity/skeleton/skeleton.png",
+    "parts": [[8, 8, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:skeleton_horse": {
+    "texture": "minecraft:textures/entity/horse/horse_skeleton.png",
+    "parts": [[0, 20, 7, 5, 0, 1, 8, 6]]
+  },
+  "minecraft:slime": {
+    "texture": "minecraft:textures/entity/slime/slime.png",
+    "background": "6bb35a",
+    "parts": [[6, 22, 6, 6, 1, 1, 6, 6], [34, 2, 2, 2, 1, 2, 2, 2], [34, 6, 2, 2, 5, 2, 2, 2], [33, 9, 1, 1, 4, 5, 1, 1]]
+  },
+  "minecraft:snow_golem": {
+    "texture": "minecraft:textures/entity/snow_golem.png",
+    "parts": [[8, 8, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:spider": {
+    "texture": "minecraft:textures/entity/spider/spider.png",
+    "parts": [[40, 12, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:squid": {
+    "texture": "minecraft:textures/entity/squid.png",
+    "parts": [[12, 12, 12, 16, 1, 0, 6, 8]]
+  },
+  "minecraft:stray": {
+    "texture": "minecraft:textures/entity/skeleton/stray.png",
+    "parts": [[8, 8, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:strider": {
+    "texture": "minecraft:textures/entity/strider/strider.png",
+    "parts": [[16, 16, 16, 14, 0, 0, 8, 8]]
+  },
+  "minecraft:trader_llama": {
+    "texture": "minecraft:textures/entity/llama/creamy.png",
+    "parts": [[6, 20, 8, 8, 0, 0, 8, 8], [9, 9, 4, 4, 2, 3, 4, 4]]
+  },
+  "minecraft:turtle": {
+    "texture": "minecraft:textures/entity/turtle/big_sea_turtle.png",
+    "parts": [[9, 6, 6, 5, 1, 2, 6, 5]]
+  },
+  "minecraft:vex": {
+    "texture": "minecraft:textures/entity/illager/vex.png",
+    "parts": [[8, 8, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:villager": {
+    "texture": "minecraft:textures/entity/villager/villager.png",
+    "parts": [[8, 10, 8, 8, 0, 0, 8, 8], [26, 2, 2, 4, 3, 4, 2, 4]]
+  },
+  "minecraft:vindicator": {
+    "texture": "minecraft:textures/entity/illager/vindicator.png",
+    "parts": [[8, 10, 8, 8, 0, 0, 8, 8], [26, 2, 2, 4, 3, 4, 2, 4]]
+  },
+  "minecraft:wandering_trader": {
+    "texture": "minecraft:textures/entity/wandering_trader.png",
+    "parts": [[8, 10, 8, 8, 0, 0, 8, 8], [26, 2, 2, 4, 3, 4, 2, 4]]
+  },
+  "minecraft:witch": {
+    "texture": "minecraft:textures/entity/witch.png",
+    "parts": [[8, 10, 8, 8, 0, 0, 8, 8], [26, 2, 2, 4, 3, 4, 2, 4]]
+  },
+  "minecraft:wither": {
+    "texture": "minecraft:textures/entity/wither/wither.png",
+    "parts": [[8, 8, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:wither_skeleton": {
+    "texture": "minecraft:textures/entity/skeleton/wither_skeleton.png",
+    "parts": [[8, 8, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:wolf": {
+    "texture": "minecraft:textures/entity/wolf/wolf.png",
+    "parts": [[4, 4, 6, 6, 1, 2, 6, 6], [4, 14, 3, 3, 2, 5, 3, 3], [17, 15, 2, 2, 1, 0, 2, 2], [17, 15, 2, 2, 5, 0, 2, 2]]
+  },
+  "minecraft:zoglin": {
+    "texture": "minecraft:textures/entity/hoglin/zoglin.png",
+    "parts": [[80, 20, 14, 6, 0, 2, 8, 4]]
+  },
+  "minecraft:zombie": {
+    "texture": "minecraft:textures/entity/zombie/zombie.png",
+    "parts": [[8, 8, 8, 8, 0, 0, 8, 8]]
+  },
+  "minecraft:zombie_horse": {
+    "texture": "minecraft:textures/entity/horse/horse_zombie.png",
+    "parts": [[0, 20, 7, 5, 0, 1, 8, 6]]
+  },
+  "minecraft:zombie_villager": {
+    "texture": "minecraft:textures/entity/zombie_villager/zombie_villager.png",
+    "parts": [[8, 10, 8, 8, 0, 0, 8, 8], [26, 2, 2, 4, 3, 4, 2, 4]]
+  },
+  "minecraft:zombified_piglin": {
+    "texture": "minecraft:textures/entity/piglin/zombified_piglin.png",
+    "parts": [[9, 8, 8, 8, 0, 0, 8, 8], [32, 2, 4, 4, 2, 4, 4, 4]]
+  }
+}
