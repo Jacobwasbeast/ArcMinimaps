@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "arcminimaps",
   "name": "ArcMinimaps",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A minimap, a world map and waypoints.",
   "license": "GPL-3.0-or-later",
   "assembly": "ArcMinimaps.dll",
@@ -16,6 +16,6 @@
   },
   "depends": {
     "arcloader": ">=0.2.0",
-    "arc-api": ">=0.64.0"
+    "arc-api": ">=0.66.0"
   }
 }

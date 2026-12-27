@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
+using Arc.Api.Saving;
 using ConsolesForever.Nbt;
 
 namespace ArcMinimaps.Land;
@@ -70,12 +71,11 @@ internal sealed class LandLayer : ILandSource
         long key = Key(x, z);
         if (!_regions.TryGetValue(key, out LandRegion region))
         {
-            bool saved = _saved.Contains(key);
-            if (!saved && !create)
+            if (!create && !_saved.Contains(key))
                 return null;
             MakeRoom();
             region = new LandRegion(x, z);
-            CompoundTag tag = saved ? MapFiles.Read(Path(x, z)) : null;
+            CompoundTag tag = SavedFiles.ReadTag(Path(x, z));
             if (tag != null)
                 region.Read(tag);
             _regions.Add(key, region);
@@ -107,8 +107,7 @@ internal sealed class LandLayer : ILandSource
     private void Save(LandRegion region)
     {
         region.LastSaved = ++_saves;
-        if (!MapFiles.Write(Path(region.X, region.Z), region.Write()))
-            return;
+        SavedFiles.Write(Path(region.X, region.Z), region.Write());
         region.Changed = false;
         _saved.Add(Key(region.X, region.Z));
     }

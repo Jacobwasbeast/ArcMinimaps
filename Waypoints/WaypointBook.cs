@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using ArcMinimaps.Land;
+using Arc.Api.Saving;
 using ConsolesForever.Nbt;
 
 namespace ArcMinimaps.Waypoints;
@@ -15,7 +15,7 @@ internal sealed class WaypointBook
     internal WaypointBook(string path)
     {
         _path = path;
-        CompoundTag tag = MapFiles.Read(path);
+        CompoundTag tag = SavedFiles.ReadTag(path);
         if (tag == null || tag.GetInt(VersionTag) != Version)
             return;
         ListTag saved = tag.GetList(ListTag, Tag.TagCompound);
@@ -81,6 +81,6 @@ internal sealed class WaypointBook
         var tag = new CompoundTag();
         tag.PutInt(VersionTag, Version);
         tag.Put(ListTag, saved);
-        MapFiles.Write(_path, tag);
+        SavedFiles.Write(_path, tag);
     }
 }
