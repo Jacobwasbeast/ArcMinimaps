@@ -66,7 +66,9 @@ internal sealed class MapOptionsScene : UILegacyScene
 
     public override void Draw(MenuPainter painter)
     {
-        bool preview = !Frame.Compact() && Frame.Width >= PanelWidth + Gap + PreviewWidth + LeastMargin * 2;
+        LocalPlayer player = Minecraft.GetInstance().LocalPlayers[PlayerId];
+        bool preview = player?.Level != null && !Frame.Compact() &&
+                       Frame.Width >= PanelWidth + Gap + PreviewWidth + LeastMargin * 2;
         float bottom = Math.Min(Frame.Bottom, Frame.Height - PromptRoom);
         float height = Math.Min(List.ContentHeight(), bottom - LeastMargin - PanelRoom);
         float width = preview ? PanelWidth + Gap + PreviewWidth : PanelWidth;
@@ -78,17 +80,14 @@ internal sealed class MapOptionsScene : UILegacyScene
         List.Place(x + Inset, y + TitleRoom, height);
         List.Draw(painter, 1);
         if (preview)
-            DrawPreview(painter, x + PanelWidth + Gap, y);
+            DrawPreview(painter, player, x + PanelWidth + Gap, y);
     }
 
-    private void DrawPreview(MenuPainter painter, float x, float y)
+    private void DrawPreview(MenuPainter painter, LocalPlayer player, float x, float y)
     {
         MenuLegacyArt.Panel(painter, x, y, x + PreviewWidth, y + PreviewHeight, 1);
         painter.Text(L10N.GetString("gui.arcminimaps.preview"), (int)(x + Inset), (int)(y + Inset),
             MenuLegacyArt.DefaultLabel, false);
-        LocalPlayer player = Minecraft.GetInstance().LocalPlayers[PlayerId];
-        if (player?.Level == null)
-            return;
         if (!_settings.Has(MapOptions.ShowMinimap))
         {
             float line = y + TitleRoom + 4;

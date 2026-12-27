@@ -8,10 +8,11 @@ A minimap, a full map and waypoints for Consoles Forever.
   tapping the minimap.
 - **Waypoints** have a name, an icon and a color, and show as a beam of light in the world. The place you last died is
   marked with a red X.
-- **Map Options** changes the theme, frame, size, zoom and corner, and what is shown.
+- **Map Options** changes the theme, frame, size, zoom and corner, and what is shown. Open it from the full map, from
+  the mod's card in Mods/Packs, or from Help & Options > Mod Options.
 
-It works on any server. If the server has the mod, `/gamerule minimapMonsters false` and
-`/gamerule minimapCaves false` turn those off for everyone.
+It works on any server. If the server has the mod, the host and moderators can turn monsters and caves off for everyone
+in Mod Options, or with `/gamerule minimapMonsters false` and `/gamerule minimapCaves false`.
 
 ## Adding mob faces
 
@@ -36,7 +37,7 @@ Mobs without a face show as a dot.
 dotnet build -c Release
 ```
 
-ArcMinimaps needs ArcLoader and the Arc API.
+ArcMinimaps needs ArcLoader and Arc API 0.69 or later.
 
 ## License
 

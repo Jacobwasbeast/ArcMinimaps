@@ -3,6 +3,7 @@ using Arc.Api.Client.Event.Lifecycle;
 using Arc.Api.Client.Hints;
 using Arc.Api.Client.KeyBindings;
 using Arc.Api.Client.Networking;
+using Arc.Api.Client.Options;
 using Arc.Api.Client.Rendering;
 using Arc.Api.Client.Screen;
 using Arc.Api.Resource;
@@ -29,6 +30,9 @@ public sealed class MinimapsClient : IClientModInitializer
     public void OnInitializeClient()
     {
         MapScreens.Register();
+        ModOptions.Register(new ScreenOption(new Identifier(Minimaps.Id, "map"), MapScreens.OpenOptions));
+        ModOptions.RegisterRule(Minimaps.Id, MapHost.Monsters);
+        ModOptions.RegisterRule(Minimaps.Id, MapHost.Caves);
         _open = KeyBindingHelper.RegisterKeyBinding(new KeyBinding("key.arcminimaps.open", ScancodeM,
             "category.arcminimaps"));
         HudLayerRegistry.AttachBefore(VanillaHudLayers.StatusEffects, new Identifier(Minimaps.Id, "minimap"),
