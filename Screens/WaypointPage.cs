@@ -178,7 +178,7 @@ internal sealed class WaypointPage
         painter.Rect(pictureX, pictureY, pictureX + size, pictureY + size, pen.Theme.Sheet);
         painter.Image(Picture(waypoint, player, session).TextureId, pictureX, pictureY, pictureX + size,
             pictureY + size, 0, 0, 1, 1, White);
-        pen.Marker(waypoint, pictureX + size / 2, pictureY + size / 2, small ? 8 : 16);
+        pen.Marker(waypoint, pictureX + size / 2, pictureY + size / 2, small ? 11 : 16.5f);
 
         double offsetX = waypoint.X + 0.5 - player.X;
         double offsetZ = waypoint.Z + 0.5 - player.Z;

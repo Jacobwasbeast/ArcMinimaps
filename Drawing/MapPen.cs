@@ -11,9 +11,6 @@ internal sealed class MapPen
     private const uint White = 0xFFFFFFFF;
     private const uint Shadow = 0x50000000;
     private const float TexelInset = 0.06f;
-    private const int FirstBanner = 10;
-    private const int DeathIcon = 26;
-    private const int IconsAcross = 16;
     private const int KilometresFrom = 10000;
 
     internal MapPen(MenuPainter painter, MapTheme theme)
@@ -71,17 +68,17 @@ internal sealed class MapPen
 
     internal void Marker(Waypoint waypoint, float x, float y, float size)
     {
-        Icon(IconOf(waypoint), x, y, size);
+        Marker(IconOf(waypoint), waypoint.Colour, x, y, size);
+    }
+
+    internal void Marker(int icon, int colour, float x, float y, float size)
+    {
+        MarkerArt.Get(icon, colour).DrawStill(Painter, x, y, size);
     }
 
     internal void MovingMarker(Waypoint waypoint, float x, float y, float size)
     {
-        MapArt.Icon(IconOf(waypoint))?.Draw(Painter, x, y, size);
-    }
-
-    internal void Banner(int colour, float x, float y, float size)
-    {
-        Icon(FirstBanner + colour, x, y, size);
+        MarkerArt.Get(IconOf(waypoint), waypoint.Colour).DrawMoving(Painter, x, y, size);
     }
 
     internal void Pointer(float x, float y, float size, float yaw)
@@ -129,7 +126,7 @@ internal sealed class MapPen
         }
     }
 
-    private static int IconOf(Waypoint waypoint) => waypoint.Death ? DeathIcon : FirstBanner + waypoint.Colour;
+    private static int IconOf(Waypoint waypoint) => waypoint.Death ? WaypointIcons.Death : waypoint.Icon;
 
     private static void Turn(float x, float y, float turn)
     {
@@ -142,17 +139,5 @@ internal sealed class MapPen
     {
         Painter.Image(art, x, y, x + width, y + height, (u + TexelInset) / size, (v + TexelInset) / size,
             (u + width - TexelInset) / size, (v + height - TexelInset) / size, White);
-    }
-
-    private void Icon(int icon, float x, float y, float size)
-    {
-        MenuTexture icons = MapArt.Icons;
-        if (!icons.Ready())
-            return;
-        const float cell = 1.0f / IconsAcross;
-        float u = icon % IconsAcross * cell;
-        float v = icon / IconsAcross * cell;
-        float half = size / 2;
-        Painter.Image(icons, x - half, y - half, x + half, y + half, u, v, u + cell, v + cell, White);
     }
 }

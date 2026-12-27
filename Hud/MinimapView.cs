@@ -24,12 +24,13 @@ internal sealed class MinimapView
     private const int RepaintTicks = 8;
     private const int EntityReach = 24;
     private const float EntityInset = 5.0f;
-    private const int EdgeTries = 7;
+    private const int EdgeTries = 3;
+    private const float NearlyApart = 0.9f;
     private const int SpareColumns = 4;
     private static readonly int[] s_sizes = { 56, 72, 96 };
     private readonly MapPlotter _plotter = new();
     private readonly List<Waypoint> _waypoints = new();
-    private readonly List<Vector2> _onEdge = new();
+    private readonly List<Vector2> _placed = new();
     private readonly List<Entity> _nearby = new();
     private MapPicture _picture;
     private Level _level;
@@ -208,23 +209,34 @@ internal sealed class MinimapView
         session.Waypoints(player.UserIndex)
             .Collect(MapSession.Place(player.Level), settings.Has(MapOptions.LastDeath), _waypoints);
         float limit = size * 0.5f + (ring != null ? -4 - Math.Max(0, 7 - ring.RingBorder) : border > 4 ? 2 : 0);
-        _onEdge.Clear();
+        float room = small ? 4 : 7;
+        float iconSize = small ? 5.5f : 11;
+        _placed.Clear();
+        for (int i = 0; i < _waypoints.Count; i++)
+        {
+            float x = Across(_waypoints[i].X + 0.5);
+            float y = Down(_waypoints[i].Z + 0.5);
+            if (Reach(x, y, ring != null) <= limit)
+                _placed.Add(new Vector2(x, y));
+        }
+
         for (int i = _waypoints.Count - 1; i >= 0; i--)
         {
             float x = Across(_waypoints[i].X + 0.5);
             float y = Down(_waypoints[i].Z + 0.5);
             if (Reach(x, y, ring != null) > limit)
-                PlaceOnEdge(ref x, ref y, limit, ring != null, small ? 4 : 6);
-            pen.MovingMarker(_waypoints[i], centreX + x, centreY + y, small ? 6 : 8);
+                PlaceOnEdge(ref x, ref y, limit, ring != null, room);
+            pen.MovingMarker(_waypoints[i], centreX + x, centreY + y, iconSize);
         }
     }
 
     private void PlaceOnEdge(ref float x, ref float y, float limit, bool round, float room)
     {
         float angle = MathF.Atan2(y, x);
-        for (int i = 0; i < EdgeTries; i++)
+        for (int i = 0; i <= EdgeTries; i++)
         {
-            float turned = angle + ((i & 1) == 0 ? -1 : 1) * ((i + 1) / 2) * room / limit;
+            int steps = i == EdgeTries ? 0 : ((i & 1) == 0 ? -1 : 1) * ((i + 1) / 2);
+            float turned = angle + steps * room / limit;
             x = MathF.Cos(turned);
             y = MathF.Sin(turned);
             float scale = limit / Reach(x, y, round);
@@ -234,14 +246,16 @@ internal sealed class MinimapView
                 break;
         }
 
-        _onEdge.Add(new Vector2(x, y));
+        _placed.Add(new Vector2(x, y));
     }
 
     private bool Crowded(float x, float y, float room)
     {
-        for (int i = 0; i < _onEdge.Count; i++)
+        for (int i = 0; i < _placed.Count; i++)
         {
-            if (Math.Abs(_onEdge[i].X - x) < room && Math.Abs(_onEdge[i].Y - y) < room)
+            float offsetX = _placed[i].X - x;
+            float offsetY = _placed[i].Y - y;
+            if (offsetX * offsetX + offsetY * offsetY < room * room * NearlyApart)
                 return true;
         }
 

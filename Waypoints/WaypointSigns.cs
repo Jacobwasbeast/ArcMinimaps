@@ -83,13 +83,13 @@ internal static class WaypointSigns
         foreach (Waypoint waypoint in s_waypoints)
         {
             if (waypoint != aimed && Place(context, lens, waypoint, small, out float x, out float y, out _))
-                pen.Marker(waypoint, x, y, small ? 8 : 12);
+                pen.Marker(waypoint, x, y, 11);
         }
 
         if (aimed == null || !Place(context, lens, aimed, small, out float aimedX, out float aimedY,
                 out double distance))
             return;
-        pen.Marker(aimed, aimedX, aimedY, small ? 8 : 16);
+        pen.Marker(aimed, aimedX, aimedY, small ? 11 : 16.5f);
         pen.Tag(aimed.Name, MapPen.Distance(distance), aimedX, aimedY + (small ? 6 : 11), true);
     }
 

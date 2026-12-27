@@ -26,7 +26,7 @@ internal sealed class MapScene : UILegacyScene
     private const float StickRest = 0.2f;
     private const float ClickTravel = 5.0f;
     private const float MarkerReach = 8.0f;
-    private const float MarkerRoom = 4.0f;
+    private const float MarkerRoom = 5.5f;
     private const float ListStep = 20.0f;
     private readonly MapViewport _view = new();
     private readonly MapSheet _sheet = new();
@@ -289,12 +289,12 @@ internal sealed class MapScene : UILegacyScene
             if (!_view.Contains(x, y))
                 continue;
             bool focused = index == focus;
-            pen.Marker(waypoint, x, y, focused ? 16 : 8);
+            pen.Marker(waypoint, x, y, focused ? 22 : 11);
             if (!focused && small)
                 continue;
             float half = pen.TagWidth(waypoint.Name, null) * 0.5f;
             float middle = Math.Max(_view.Left + half + 1, Math.Min(_view.Left + _view.Width - half - 1, x));
-            float top = Math.Min(y + (focused ? 9 : 5), _view.Top + _view.Height - 12);
+            float top = Math.Min(y + (focused ? 12 : 7), _view.Top + _view.Height - 12);
             if (!focused && Covered(middle - half, top, middle + half, top + 11))
                 continue;
             Reserve(middle - half, top, middle + half, top + 11);
@@ -443,7 +443,7 @@ internal sealed class MapScene : UILegacyScene
         var waypoint = new Waypoint(MapSession.Place(player.Level), x, (int)Math.Floor(player.Y), z)
         {
             Name = string.Format(CultureInfo.InvariantCulture, L10N.GetString("gui.arcminimaps.new_name"), number),
-            Colour = (Waypoint.Colours - 2 + (number - 1) * 5) % Waypoint.Colours,
+            Colour = (WaypointColours.Count - 2 + (number - 1) * 5) % WaypointColours.Count,
         };
         MapScreens.OpenWaypoint(PlayerId, waypoint, true);
     }

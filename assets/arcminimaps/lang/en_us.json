@@ -14,6 +14,7 @@
   "gui.arcminimaps.new_name": "Waypoint {0}",
   "gui.arcminimaps.last_death": "Last Death",
   "gui.arcminimaps.name": "Name",
+  "gui.arcminimaps.icon": "Icon",
   "gui.arcminimaps.color": "Color",
   "gui.arcminimaps.place": "At {0}, {1}, {2}",
   "gui.arcminimaps.save": "Save",

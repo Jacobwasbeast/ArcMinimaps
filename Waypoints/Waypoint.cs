@@ -4,22 +4,14 @@ namespace ArcMinimaps.Waypoints;
 
 internal sealed class Waypoint
 {
-    internal const int Colours = 16;
     private const string NameTag = "name";
     private const string PlaceTag = "dimension";
     private const string XTag = "x";
     private const string YTag = "y";
     private const string ZTag = "z";
     private const string ColourTag = "color";
+    private const string IconTag = "icon";
     private const string DeathTag = "death";
-
-    private static readonly uint[] s_beams =
-    {
-        0xF9FFFE, 0xF9801D, 0xC74EBD, 0x3AB3DA, 0xFED83D, 0x80C71F, 0xF38BAA, 0x474F52,
-        0x9D9D97, 0x169C9C, 0x8932B8, 0x3C44AA, 0x835432, 0x5E7C16, 0xB02E26, 0x1D1D21,
-    };
-
-    private const uint DeathBeam = 0xD02020;
 
     internal Waypoint(string place, int x, int y, int z)
     {
@@ -35,8 +27,9 @@ internal sealed class Waypoint
     internal int Y { get; }
     internal int Z { get; }
     internal int Colour { get; set; }
+    internal int Icon { get; set; }
     internal bool Death { get; init; }
-    internal uint Beam => Death ? DeathBeam : s_beams[Colour];
+    internal uint Beam => Death ? WaypointColours.DeathBeam : WaypointColours.Beam(Colour);
 
     internal static Waypoint Read(CompoundTag tag)
     {
@@ -44,7 +37,8 @@ internal sealed class Waypoint
         return new Waypoint(tag.GetString(PlaceTag), tag.GetInt(XTag), tag.GetInt(YTag), tag.GetInt(ZTag))
         {
             Name = tag.GetString(NameTag),
-            Colour = (uint)colour < Colours ? colour : 0,
+            Colour = (uint)colour < WaypointColours.Count ? colour : 0,
+            Icon = WaypointIcons.Find(tag.GetString(IconTag)),
             Death = tag.GetBoolean(DeathTag),
         };
     }
@@ -58,6 +52,7 @@ internal sealed class Waypoint
         tag.PutInt(YTag, Y);
         tag.PutInt(ZTag, Z);
         tag.PutInt(ColourTag, Colour);
+        tag.PutString(IconTag, WaypointIcons.NameOf(Icon));
         tag.PutBoolean(DeathTag, Death);
         return tag;
     }

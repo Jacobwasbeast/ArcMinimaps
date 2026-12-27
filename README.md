@@ -6,7 +6,7 @@ A minimap, a full map and waypoints for Consoles Forever.
   In a cave it shows the tunnels connected to you.
 - The **full map** remembers everywhere you have been. Open it from the Map tab in the inventory, with M, or by
   tapping the minimap.
-- **Waypoints** have a name and a banner, and show as a beam of light in the world. The place you last died is
+- **Waypoints** have a name, an icon and a color, and show as a beam of light in the world. The place you last died is
   marked with a red X.
 - **Map Options** changes the theme, frame, size, zoom and corner, and what is shown.
 
