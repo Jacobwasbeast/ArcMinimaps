@@ -34,6 +34,8 @@ internal sealed class MapFrame
         pen.Nine(_art, ArtSize, _corner, x0, y0, x1, y1);
     }
 
+    internal float RingMiddle(float size) => size * 0.5f * (1 - RingBorder / RingMap);
+
     internal void DrawRing(MapPen pen, float centreX, float centreY, float size)
     {
         float radius = RingRadius * size / RingMap;

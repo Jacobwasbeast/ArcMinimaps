@@ -25,7 +25,7 @@ internal sealed class MinimapView
     private const int EntityReach = 24;
     private const float EntityInset = 5.0f;
     private const int EdgeTries = 7;
-    private const uint White = 0xFFFFFFFF;
+    private const int SpareColumns = 4;
     private static readonly int[] s_sizes = { 56, 72, 96 };
     private readonly MapPlotter _plotter = new();
     private readonly List<Waypoint> _waypoints = new();
@@ -35,12 +35,15 @@ internal sealed class MinimapView
     private Level _level;
     private MapTheme _theme;
     private ILandSource _source;
-    private bool _round;
+    private float _radius;
     private int _painted;
     private int _changes;
     private int _gathered = -1;
-    private float _across;
-    private float _down;
+    private double _viewerX;
+    private double _viewerZ;
+    private int _cornerX;
+    private int _cornerZ;
+    private float _unitsPerBlock;
 
     internal static int SizeOf(MapSettings settings, bool small)
     {
@@ -54,8 +57,8 @@ internal sealed class MinimapView
         _picture = null;
     }
 
-    internal void Draw(MenuPainter painter, LocalPlayer player, MapSettings settings, float x, float y, bool small,
-        float plateLeft, float plateRight)
+    internal void Draw(MenuPainter painter, LocalPlayer player, float delta, MapSettings settings, float x, float y,
+        bool small, float plateLeft, float plateRight)
     {
         MapSession session = MapSession.Current;
         if (session == null)
@@ -73,35 +76,37 @@ internal sealed class MinimapView
         int zoom = settings.Get(MapOptions.Zoom);
         int step = zoom <= 1 ? 1 : 1 << zoom - 1;
         int unitsPerPixel = zoom == 0 ? 2 : 1;
-        float unitsPerBlock = (float)unitsPerPixel / step;
+        float radius = round ? frame.RingMiddle(full) / unitsPerPixel : 0;
+        int width = round ? (int)MathF.Ceiling(radius) * 2 + 2 : size / unitsPerPixel + SpareColumns;
+        _unitsPerBlock = (float)unitsPerPixel / step;
+        _viewerX = player.XOld + (player.X - player.XOld) * delta;
+        _viewerZ = player.ZOld + (player.Z - player.ZOld) * delta;
+        _cornerX = Snap((int)Math.Floor(_viewerX), step);
+        _cornerZ = Snap((int)Math.Floor(_viewerZ), step);
 
-        Repaint(session, player, pen.Theme, round, size / unitsPerPixel + 2, step);
+        Repaint(session, player, pen.Theme, radius, width, step);
         DrawLand(pen, left, top, size, unitsPerPixel, round);
-        DrawEntities(painter, player, settings, centreX, centreY, size, unitsPerBlock, round, small);
+        DrawEntities(painter, player, delta, settings, centreX, centreY, size, round, small);
         if (round)
             frame.DrawRing(pen, centreX, centreY, full);
         else
             frame.Draw(pen, x, y, x + full, y + full);
-        DrawWaypoints(pen, session, player, settings, centreX, centreY, size, unitsPerBlock, round ? frame : null,
-            border, small);
-        pen.Pointer(centreX, centreY, small ? 9 : 12, player.YRot);
+        DrawWaypoints(pen, session, player, settings, centreX, centreY, size, round ? frame : null, border, small);
+        pen.Pointer(centreX, centreY, small ? 9 : 12,
+            player.YRotO + (player.YRot - player.YRotO) * delta);
         if (!small && settings.Has(MapOptions.Coordinates))
             DrawPlate(pen, player, centreX, y + full + 3, plateLeft, plateRight);
     }
 
-    private void Repaint(MapSession session, LocalPlayer player, MapTheme theme, bool round, int width, int step)
+    private void Repaint(MapSession session, LocalPlayer player, MapTheme theme, float radius, int width, int step)
     {
         CaveSurvey caves = session.Caves(player.UserIndex);
         ILandSource source = caves.Active ? caves : session.Land(player.Level);
-        int blockX = (int)Math.Floor(player.X);
-        int blockZ = (int)Math.Floor(player.Z);
-        int originX = Snap(blockX, step) - width / 2 * step;
-        int originZ = Snap(blockZ, step) - width / 2 * step;
-        _across = (float)((player.X - Snap(blockX, step)) / step);
-        _down = (float)((player.Z - Snap(blockZ, step)) / step);
+        int originX = _cornerX - width / 2 * step;
+        int originZ = _cornerZ - width / 2 * step;
         int now = Minecraft.GetInstance().Ticks;
         bool same = _picture != null && _picture.Width == width && _picture.Step == step && _theme == theme &&
-                    _round == round && _source == source && _level == player.Level;
+                    _radius == radius && _source == source && _level == player.Level;
         if (same && _picture.OriginX == originX && _picture.OriginZ == originZ &&
             (_changes == source.Changes || now - _painted < RepaintTicks))
             return;
@@ -115,12 +120,13 @@ internal sealed class MinimapView
         _picture.OriginZ = originZ;
         _picture.Step = step;
         _theme = theme;
-        _round = round;
+        _radius = radius;
         _source = source;
         _changes = source.Changes;
         _level = player.Level;
         _painted = now;
-        _plotter.Begin(_picture, source, _level, theme, caves.Active ? PlotStyle.CaveWalls : PlotStyle.Plain, round);
+        _plotter.Begin(_picture, source, _level, theme, caves.Active ? PlotStyle.CaveWalls : PlotStyle.Plain, radius,
+            theme.Sheet);
         _plotter.Finish();
     }
 
@@ -128,33 +134,47 @@ internal sealed class MinimapView
     {
         MenuPainter painter = pen.Painter;
         int texture = _picture.TextureId;
+        float width = _picture.Width * unitsPerPixel;
+        float toCentre = _picture.Width / 2 * unitsPerPixel - size * 0.5f;
+        float across = toCentre + (float)((_viewerX - _cornerX) * _unitsPerBlock);
+        float down = toCentre + (float)((_viewerZ - _cornerZ) * _unitsPerBlock);
         if (round)
         {
-            painter.Image(texture, left - unitsPerPixel, top - unitsPerPixel, left + size + unitsPerPixel,
-                top + size + unitsPerPixel, 0, 0, 1, 1, White);
+            float middle = size * 0.5f;
+            float reach = _radius * unitsPerPixel;
+            painter.Rounded(left + middle - reach, top + middle - reach, left + middle + reach, top + middle + reach,
+                reach, pen.Theme.Ink);
+            var moved = new PixelBlend(left - across, top - down, painter.Pixel);
+            for (int i = 0; i < PixelBlend.Count; i++)
+            {
+                painter.Image(texture, moved.X(i), moved.Y(i), moved.X(i) + width, moved.Y(i) + width, 0, 0, 1, 1,
+                    moved.Tint(i));
+            }
+
             return;
         }
 
-        float width = _picture.Width;
-        float shown = (float)size / unitsPerPixel;
-        painter.Rect(left, top, left + size, top + size, pen.Theme.Sheet);
-        painter.Image(texture, left, top, left + size, top + size, (1 + _across) / width, (1 + _down) / width,
-            (1 + _across + shown) / width, (1 + _down + shown) / width, White);
+        var window = new PixelBlend(across, down, painter.Pixel);
+        for (int i = 0; i < PixelBlend.Count; i++)
+        {
+            painter.Image(texture, left, top, left + size, top + size, window.X(i) / width, window.Y(i) / width,
+                (window.X(i) + size) / width, (window.Y(i) + size) / width, window.Tint(i));
+        }
     }
 
-    private void DrawEntities(MenuPainter painter, LocalPlayer player, MapSettings settings, float centreX,
-        float centreY, int size, float unitsPerBlock, bool round, bool small)
+    private void DrawEntities(MenuPainter painter, LocalPlayer player, float delta, MapSettings settings,
+        float centreX, float centreY, int size, bool round, bool small)
     {
-        Gather(player, settings, size / unitsPerBlock);
+        Gather(player, settings, size / _unitsPerBlock);
         float limit = size * 0.5f - EntityInset;
         for (int i = 0; i < _nearby.Count; i++)
         {
             Entity entity = _nearby[i];
-            float x = (float)(entity.X - player.X) * unitsPerBlock;
-            float y = (float)(entity.Z - player.Z) * unitsPerBlock;
+            float x = Across(entity.XOld + (entity.X - entity.XOld) * delta);
+            float y = Down(entity.ZOld + (entity.Z - entity.ZOld) * delta);
             if (round ? x * x + y * y > limit * limit : Math.Max(Math.Abs(x), Math.Abs(y)) > limit)
                 continue;
-            MobFaces.Draw(painter, entity, MathF.Round(centreX + x), MathF.Round(centreY + y), small ? 4 : 6);
+            MobFaces.Draw(painter, entity, centreX + x, centreY + y, small ? 4 : 6);
         }
     }
 
@@ -183,7 +203,7 @@ internal sealed class MinimapView
     }
 
     private void DrawWaypoints(MapPen pen, MapSession session, LocalPlayer player, MapSettings settings,
-        float centreX, float centreY, int size, float unitsPerBlock, MapFrame ring, int border, bool small)
+        float centreX, float centreY, int size, MapFrame ring, int border, bool small)
     {
         session.Waypoints(player.UserIndex)
             .Collect(MapSession.Place(player.Level), settings.Has(MapOptions.LastDeath), _waypoints);
@@ -191,11 +211,11 @@ internal sealed class MinimapView
         _onEdge.Clear();
         for (int i = _waypoints.Count - 1; i >= 0; i--)
         {
-            float x = (float)(_waypoints[i].X + 0.5 - player.X) * unitsPerBlock;
-            float y = (float)(_waypoints[i].Z + 0.5 - player.Z) * unitsPerBlock;
+            float x = Across(_waypoints[i].X + 0.5);
+            float y = Down(_waypoints[i].Z + 0.5);
             if (Reach(x, y, ring != null) > limit)
                 PlaceOnEdge(ref x, ref y, limit, ring != null, small ? 4 : 6);
-            pen.Marker(_waypoints[i], centreX + x, centreY + y, small ? 6 : 8);
+            pen.MovingMarker(_waypoints[i], centreX + x, centreY + y, small ? 6 : 8);
         }
     }
 
@@ -227,6 +247,10 @@ internal sealed class MinimapView
 
         return false;
     }
+
+    private float Across(double worldX) => (float)((worldX - _viewerX) * _unitsPerBlock);
+
+    private float Down(double worldZ) => (float)((worldZ - _viewerZ) * _unitsPerBlock);
 
     private static float Reach(float x, float y, bool round)
     {

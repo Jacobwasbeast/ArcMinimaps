@@ -22,7 +22,8 @@ internal sealed class MapPlotter
     private WorldEdge _edge;
     private PlotStyle _style;
     private Pass _pass;
-    private bool _round;
+    private float _radius;
+    private int _blank;
     private int _row;
     private int _width;
     private int _height;
@@ -38,13 +39,14 @@ internal sealed class MapPlotter
     internal bool Busy => _target != null;
 
     internal void Begin(MapPicture target, ILandSource source, Level level, MapTheme theme, PlotStyle style,
-        bool round = false)
+        float radius = 0, uint blank = 0)
     {
         _target = target;
         _source = source;
         _theme = theme;
         _style = style;
-        _round = round;
+        _radius = radius;
+        _blank = (int)blank;
         _edge = new WorldEdge(level, theme, target.Step);
         _width = target.Width;
         _height = target.Height;
@@ -120,7 +122,7 @@ internal sealed class MapPlotter
             int worldX = _target.OriginX + x * step;
             if (!_edge.Contains(worldX, z))
             {
-                _pixels[index] = _edge.Colour(worldX, z, x, y);
+                _pixels[index] = _edge.Colour(worldX, z);
             }
             else
             {
@@ -175,19 +177,18 @@ internal sealed class MapPlotter
     {
         for (int x = 0; x < _width; x++)
         {
-            int colour = _round && OutsideRing(x, y) ? 0
-                : _style == PlotStyle.TornEdge ? Torn(x, y)
+            int colour = _style == PlotStyle.TornEdge ? Torn(x, y)
                 : _style == PlotStyle.CaveWalls ? Walled(x, y)
                 : _pixels[y * _width + x];
-            _target.Set(x, y, colour);
+            _target.Set(x, y, _radius > 0 && OutsideRing(x, y) ? 0 : colour == 0 ? _blank : colour);
         }
     }
 
     private bool OutsideRing(int x, int y)
     {
-        float fromCentreX = x + 0.5f - _width * 0.5f;
-        float fromCentreY = y + 0.5f - _height * 0.5f;
-        return fromCentreX * fromCentreX + fromCentreY * fromCentreY > _width * _width * 0.25f;
+        float fromCentreX = x - _width * 0.5f;
+        float fromCentreY = y - _height * 0.5f;
+        return fromCentreX * fromCentreX + fromCentreY * fromCentreY > _radius * _radius;
     }
 
     private int Walled(int x, int y)

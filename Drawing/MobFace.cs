@@ -10,7 +10,8 @@ internal sealed class MobFace
     private readonly string _texture;
     private readonly uint _background;
     private readonly List<int[]> _parts;
-    private MenuTexture _picture;
+    private FaceBadge _badge;
+    private bool _loaded;
 
     internal MobFace(string texture, uint background, List<int[]> parts)
     {
@@ -19,28 +20,34 @@ internal sealed class MobFace
         _parts = parts;
     }
 
-    internal MenuTexture Picture => _picture ??= Load();
+    internal FaceBadge Badge(uint edge, uint behind)
+    {
+        if (_loaded)
+            return _badge;
+        _loaded = true;
+        MenuPixels face = Load();
+        return _badge = face == null ? null : new FaceBadge(face, edge, behind);
+    }
 
     internal void Release()
     {
-        _picture?.Release();
-        _picture = null;
+        _badge?.Release();
+        _badge = null;
+        _loaded = false;
     }
 
-    private MenuTexture Load()
+    private MenuPixels Load()
     {
-        var picture = new MenuTexture();
         var source = new MenuPixels();
         if (!UIMenuArt.MenuLoadJavaImage(_texture, source))
-            return picture;
+            return null;
         var face = new MenuPixels { Width = Size, Height = Size };
         face.Argb.Clear();
         for (int i = 0; i < Size * Size; i++)
             face.Argb.Add(_background);
         foreach (int[] part in _parts)
             Copy(source, face, part);
-        picture.Upload(face, false, false);
-        return picture;
+        return face;
     }
 
     private static void Copy(MenuPixels source, MenuPixels face, int[] part)

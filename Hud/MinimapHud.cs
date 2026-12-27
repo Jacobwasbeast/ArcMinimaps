@@ -59,7 +59,7 @@ internal static class MinimapHud
             : top);
         s_places[pad] = new MenuRect { X0 = (int)x, Y0 = (int)y, X1 = (int)x + size, Y1 = (int)y + size };
         s_drawn[pad] = client.Ticks;
-        View(pad).Draw(painter, player, settings, x, y, small, onRight ? LeastMargin : x - 1,
+        View(pad).Draw(painter, player, delta, settings, x, y, small, onRight ? LeastMargin : x - 1,
             onRight ? x + size + 1 : context.ScaledWidth - LeastMargin);
     }
 

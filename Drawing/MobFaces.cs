@@ -28,11 +28,20 @@ internal static class MobFaces
     private const float FaceStart = 8.0f;
     private const float FaceEnd = 16.0f;
     private const float HatOffset = 32.0f;
+    private const int DotSize = 2;
     private static readonly Dictionary<ulong, MobFace> s_byType = new();
+    private static readonly FaceBadge s_monsterDot = new(null, Black, MonsterDot);
+    private static readonly FaceBadge s_dot = new(null, Black, White);
+    private static readonly FaceBadge s_playerBack = new(null, White, Behind);
+    private static readonly FaceBadge s_playerEdge = new(null, White, 0);
     private static Dictionary<string, MobFace> s_faces;
 
     internal static void Forget()
     {
+        s_monsterDot.Release();
+        s_dot.Release();
+        s_playerBack.Release();
+        s_playerEdge.Release();
         if (s_faces == null)
             return;
         foreach (MobFace face in s_faces.Values)
@@ -41,7 +50,7 @@ internal static class MobFaces
         s_byType.Clear();
     }
 
-    internal static void Draw(MenuPainter painter, Entity entity, float x, float y, float size)
+    internal static void Draw(MenuPainter painter, Entity entity, float x, float y, int size)
     {
         if (entity is Player player)
         {
@@ -50,17 +59,11 @@ internal static class MobFaces
         }
 
         bool monster = entity is IEnemy;
-        MobFace face = FaceOf(entity.GetType());
-        if (face == null || !face.Picture.Ready())
-        {
-            painter.Rect(x - 1.5f, y - 1.5f, x + 1.5f, y + 1.5f, Black);
-            painter.Rect(x - 1, y - 1, x + 1, y + 1, monster ? MonsterDot : White);
-            return;
-        }
-
-        float half = size / 2;
-        Edge(painter, x, y, half, monster ? MonsterEdge : DarkEdge);
-        painter.Image(face.Picture, x - half, y - half, x + half, y + half, 0, 0, 1, 1, White);
+        FaceBadge badge = FaceOf(entity.GetType())?.Badge(monster ? MonsterEdge : DarkEdge, Behind);
+        if (badge != null)
+            badge.Draw(painter, x, y, size);
+        else
+            (monster ? s_monsterDot : s_dot).Draw(painter, x, y, DotSize);
     }
 
     private static MobFace FaceOf(ulong type)
@@ -75,28 +78,26 @@ internal static class MobFaces
         return face;
     }
 
-    private static void DrawPlayer(MenuPainter painter, Player player, float x, float y, float size)
+    private static void DrawPlayer(MenuPainter painter, Player player, float x, float y, int size)
     {
-        float half = size / 2;
-        Edge(painter, x, y, half, White);
+        s_playerBack.Draw(painter, x, y, size);
         int skin = Minecraft.GetInstance().Textures.LoadMemTexture(player.SkinLocation, player.GetTexture());
         if (skin < 0)
             return;
+        float half = size * 0.5f;
+        var blend = new PixelBlend(x - half, y - half, painter.Pixel);
         Face(FaceStart);
         Face(FaceStart + HatOffset);
+        s_playerEdge.Draw(painter, x, y, size);
 
         void Face(float left)
         {
-            painter.Image(skin, x - half, y - half, x + half, y + half, left / SkinSize, FaceStart / SkinSize,
-                (left + FaceEnd - FaceStart) / SkinSize, FaceEnd / SkinSize, White);
+            for (int i = 0; i < PixelBlend.Count; i++)
+            {
+                painter.Image(skin, blend.X(i), blend.Y(i), blend.X(i) + size, blend.Y(i) + size, left / SkinSize,
+                    FaceStart / SkinSize, (left + FaceEnd - FaceStart) / SkinSize, FaceEnd / SkinSize, blend.Tint(i));
+            }
         }
-    }
-
-    private static void Edge(MenuPainter painter, float x, float y, float half, uint colour)
-    {
-        painter.Rect(x - half - 1, y - half, x + half + 1, y + half, colour);
-        painter.Rect(x - half, y - half - 1, x + half, y + half + 1, colour);
-        painter.Rect(x - half, y - half, x + half, y + half, Behind);
     }
 
     private static Dictionary<string, MobFace> Load()

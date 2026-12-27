@@ -59,13 +59,13 @@ internal readonly struct WorldEdge
 
     internal bool Contains(int x, int z) => x >= -Half && x < Half && z >= -Half && z < Half;
 
-    internal int Colour(int x, int z, int pixelX, int pixelY)
+    internal int Colour(int x, int z)
     {
         bool sideways = x < -Half || x >= Half;
         bool upright = z < -Half || z >= Half;
         int distance = (Math.Max(Outside(x), Outside(z)) + _step - 1) / _step;
         if (distance > RulerPixels)
-            return (int)((pixelX + pixelY) % StripeGap == 0 ? _theme.BeyondStripe : _theme.Beyond);
+            return (int)((x / _step + z / _step) % StripeGap == 0 ? _theme.BeyondStripe : _theme.Beyond);
         if (distance is 1 or RulerPixels || sideways && upright)
             return (int)_theme.Ink;
         long segment = (long)Math.Floor((sideways ? z : x) / (double)_segment);

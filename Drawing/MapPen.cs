@@ -71,7 +71,12 @@ internal sealed class MapPen
 
     internal void Marker(Waypoint waypoint, float x, float y, float size)
     {
-        Icon(waypoint.Death ? DeathIcon : FirstBanner + waypoint.Colour, x, y, size);
+        Icon(IconOf(waypoint), x, y, size);
+    }
+
+    internal void MovingMarker(Waypoint waypoint, float x, float y, float size)
+    {
+        MapArt.Icon(IconOf(waypoint))?.Draw(Painter, x, y, size);
     }
 
     internal void Banner(int colour, float x, float y, float size)
@@ -81,14 +86,21 @@ internal sealed class MapPen
 
     internal void Pointer(float x, float y, float size, float yaw)
     {
-        Turned("pointer", x, y, size, yaw + 180);
+        MovingPicture pointer = MapArt.Pointer(Theme);
+        if (pointer == null)
+            return;
+        Turn(x, y, yaw + 180);
+        pointer.Draw(Painter, 0, 0, size);
+        GlStateManager.PopMatrix();
     }
 
     internal void Dial(float x, float y, float size, float turn)
     {
         float half = size / 2;
         Picture("dial", x - half, y - half, x + half, y + half);
-        Turned("needle", x, y, size, turn);
+        Turn(x, y, turn);
+        Picture("needle", -half, -half, half, half);
+        GlStateManager.PopMatrix();
     }
 
     internal float TagWidth(string first, string second)
@@ -117,14 +129,13 @@ internal sealed class MapPen
         }
     }
 
-    private void Turned(string name, float x, float y, float size, float turn)
+    private static int IconOf(Waypoint waypoint) => waypoint.Death ? DeathIcon : FirstBanner + waypoint.Colour;
+
+    private static void Turn(float x, float y, float turn)
     {
-        float half = size / 2;
         GlStateManager.PushMatrix();
         GlStateManager.Translatef(x, y, 0);
         GlStateManager.Rotatef(turn, 0, 0, 1);
-        Picture(name, -half, -half, half, half);
-        GlStateManager.PopMatrix();
     }
 
     private void Piece(MenuTexture art, float size, float x, float y, float width, float height, float u, float v)

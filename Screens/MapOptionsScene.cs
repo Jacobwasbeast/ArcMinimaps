@@ -107,7 +107,8 @@ internal sealed class MapOptionsScene : UILegacyScene
         GlStateManager.PushMatrix();
         GlStateManager.Translatef(x + PreviewWidth / 2, y + TitleRoom, 0);
         GlStateManager.Scalef(PreviewScale, PreviewScale, 1);
-        _preview.Draw(painter, player, _settings, -size / 2, 0, false, -half, half);
+        _preview.Draw(painter, player, Minecraft.GetInstance().Timer.RenderPartialTicks, _settings, -size / 2, 0, false,
+            -half, half);
         GlStateManager.PopMatrix();
     }
 
