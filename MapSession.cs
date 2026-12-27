@@ -37,11 +37,6 @@ internal sealed class MapSession
     {
         _world = world;
         _folder = ArcLoader.Instance.ConfigDir + "/" + Minimaps.Id + "/worlds/" + world;
-        for (int pad = 0; pad < Players; pad++)
-        {
-            _surveyors[pad] = new LandSurveyor();
-            _caves[pad] = new CaveSurvey();
-        }
     }
 
     internal static MapSession Current { get; private set; }
@@ -100,7 +95,7 @@ internal sealed class MapSession
         return layer;
     }
 
-    internal CaveSurvey Caves(int pad) => _caves[pad];
+    internal CaveSurvey Caves(int pad) => _caves[pad] ??= new CaveSurvey();
 
     internal WaypointBook Waypoints(int pad)
     {
@@ -131,11 +126,11 @@ internal sealed class MapSession
                 continue;
             }
 
-            _surveyors[pad].Tick(player, Land(player.Level));
+            (_surveyors[pad] ??= new LandSurveyor()).Tick(player, Land(player.Level));
             if (CavesAllowed && MapSettings.Of(pad).Has(MapOptions.Caves))
-                _caves[pad].Tick(player);
+                Caves(pad).Tick(player);
             else
-                _caves[pad].Stop();
+                _caves[pad]?.Stop();
             WatchDeath(pad, player);
         }
 
