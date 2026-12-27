@@ -12,6 +12,8 @@ internal sealed class MapPlotter
     private const float HatchDepth = 3.0f;
     private const float InkDepth = 1.2f;
     private const float FadeDepth = 7.0f;
+    private const float DeepestTear = 4.6f;
+    private const float PlainDepth = TearDepth + DeepestTear + FadeDepth;
     private const float FadeStrength = 0.55f;
     private const int RowsPerCheck = 4;
     private int[] _pixels = Array.Empty<int>();
@@ -205,6 +207,9 @@ internal sealed class MapPlotter
     {
         int index = y * _width + x;
         int colour = _pixels[index];
+        float depth = _depths[index];
+        if (depth >= PlainDepth)
+            return colour;
         int step = _target.Step;
         int worldX = _target.OriginX + x * step;
         int worldZ = _target.OriginZ + y * step;
@@ -212,7 +217,6 @@ internal sealed class MapPlotter
             return colour;
         int sheetX = worldX / step;
         int sheetZ = worldZ / step;
-        float depth = _depths[index];
         if (depth == 0)
             return _theme.Sky(sheetX, sheetZ);
         float past = depth - TearDepth - Tear(sheetX, sheetZ);

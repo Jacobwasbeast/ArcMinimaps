@@ -14,6 +14,7 @@ internal sealed class LandLayer : ILandSource
     private readonly Dictionary<long, LandRegion> _regions = new();
     private readonly HashSet<long> _saved = new();
     private LandRegion _last;
+    private long? _missing;
     private long _uses;
     private long _saves;
 
@@ -69,10 +70,17 @@ internal sealed class LandLayer : ILandSource
         if (_last != null && _last.X == x && _last.Z == z)
             return _last;
         long key = Key(x, z);
+        if (!create && _missing == key)
+            return null;
         if (!_regions.TryGetValue(key, out LandRegion region))
         {
             if (!create && !_saved.Contains(key))
+            {
+                _missing = key;
                 return null;
+            }
+
+            _missing = null;
             MakeRoom();
             region = new LandRegion(x, z);
             CompoundTag tag = SavedFiles.ReadTag(Path(x, z));

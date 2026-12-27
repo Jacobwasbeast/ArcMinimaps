@@ -38,6 +38,7 @@ internal sealed class MapScene : UILegacyScene
     private Waypoint _shown;
     private int _seenStep;
     private bool _following = true;
+    private bool _stickReleased;
     private bool _pressedMap;
     private bool _pressedPage;
     private float _pressX;
@@ -49,6 +50,8 @@ internal sealed class MapScene : UILegacyScene
 
     internal MapScene(int pad, UILayer layer) : base(pad, layer)
     {
+        if (Viewer is { } player)
+            _view.Look(player.X, player.Z);
         Refresh();
     }
 
@@ -364,6 +367,12 @@ internal sealed class MapScene : UILegacyScene
         float across = Lean(C4JInput.Instance.GetJoypadStickRX(PlayerId, false));
         float down = -Lean(C4JInput.Instance.GetJoypadStickRY(PlayerId, false));
         if (across == 0 && down == 0)
+        {
+            _stickReleased = true;
+            return;
+        }
+
+        if (!_stickReleased)
             return;
         float reach = StickPixelsPerSecond * Elapsed * 0.001f;
         Pan(across * reach, down * reach);
