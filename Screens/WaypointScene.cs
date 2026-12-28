@@ -85,30 +85,27 @@ internal sealed class WaypointScene : UILegacyScene
         if (!pressed)
             return false;
         int row = List.FocusId();
-        if (row is not (IconRow or ColourRow))
+        ChoiceGrid grid = GridOf(row);
+        if (grid == null)
             return MoveAcross((ControllerActionId)action, ref handled);
-        bool icons = row == IconRow;
-        int chosen = icons ? _draft.Icon : _draft.Colour;
-        int next = _beside ? BesideRow((ControllerActionId)action, icons, chosen) : -1;
-        int choice = ChoiceGrid.Move(chosen, (ControllerActionId)action);
+        int next = _beside ? BesideRow((ControllerActionId)action, row == IconRow, grid) : -1;
         if (next >= 0)
-            List.SetFocusId(next);
-        else if (choice >= 0)
-            Pick(icons, choice);
-        else
+            FocusRow(next);
+        else if (!grid.Move((ControllerActionId)action))
             return false;
+        ConsoleUIController.Instance.PlayUISFX(SoundEvents.UIFocus);
         handled = true;
         return true;
     }
 
-    private static int BesideRow(ControllerActionId action, bool icons, int chosen)
+    private static int BesideRow(ControllerActionId action, bool icons, ChoiceGrid grid)
     {
         return action switch
         {
-            ControllerActionId.MenuRight when icons && ChoiceGrid.IsLast(chosen) => ColourRow,
-            ControllerActionId.MenuLeft when !icons && ChoiceGrid.IsFirst(chosen) => IconRow,
-            ControllerActionId.MenuUp when ChoiceGrid.IsTop(chosen) => NameRow,
-            ControllerActionId.MenuDown when !ChoiceGrid.IsTop(chosen) => SaveRow,
+            ControllerActionId.MenuRight when icons && grid.OnLast => ColourRow,
+            ControllerActionId.MenuLeft when !icons && grid.OnFirst => IconRow,
+            ControllerActionId.MenuUp when grid.OnTop => NameRow,
+            ControllerActionId.MenuDown when !grid.OnTop => SaveRow,
             _ => -1,
         };
     }
@@ -124,12 +121,20 @@ internal sealed class WaypointScene : UILegacyScene
         return true;
     }
 
+    public override void OnListFocus(int id)
+    {
+        base.OnListFocus(id);
+        HighlightChosen();
+    }
+
     public override void OnListPress(int id)
     {
         if (id == NameRow)
             RequestName();
-        else if (id is IconRow or ColourRow)
-            List.SetFocusId(id + 1);
+        else if (id == IconRow)
+            _draft.Icon = _icons.Highlighted;
+        else if (id == ColourRow)
+            _draft.Colour = _colours.Highlighted;
         else if (id == SaveRow)
             Save();
         else
@@ -141,8 +146,8 @@ internal sealed class WaypointScene : UILegacyScene
     public override void PointerMoved(float x, float y)
     {
         int row = InputBlocked() ? -1 : RowAt(x, y);
-        if (row >= 0 && row is not (IconRow or ColourRow) && List.FocusId() != row)
-            List.SetFocusId(row);
+        if (row >= 0)
+            FocusAt(row, x, y);
     }
 
     public override void PointerPressed(float x, float y)
@@ -150,13 +155,8 @@ internal sealed class WaypointScene : UILegacyScene
         int row = InputBlocked() ? -1 : RowAt(x, y);
         if (row < 0)
             return;
-        List.SetFocusId(row);
-        if (row == IconRow)
-            Pick(true, _icons.At(x, y));
-        else if (row == ColourRow)
-            Pick(false, _colours.At(x, y));
-        else
-            List.Input((int)ControllerActionId.MenuOk, false, true);
+        FocusAt(row, x, y);
+        List.Input((int)ControllerActionId.MenuOk, false, true);
     }
 
     public override void PointerHeld(float x, float y)
@@ -238,8 +238,8 @@ internal sealed class WaypointScene : UILegacyScene
             pen.Marker(_draft.Icon, i, _colours.CentreX(i), _colours.CentreY(i), _colours.IconSize);
         }
 
-        _icons.DrawMark(painter, _draft.Icon, focus == IconRow);
-        _colours.DrawMark(painter, _draft.Colour, focus == ColourRow);
+        _icons.DrawMarks(painter, _draft.Icon, focus == IconRow);
+        _colours.DrawMarks(painter, _draft.Colour, focus == ColourRow);
     }
 
     private void DrawButton(MenuPainter painter, int row, int focus)
@@ -316,15 +316,34 @@ internal sealed class WaypointScene : UILegacyScene
             place.Z.ToString(CultureInfo.InvariantCulture));
     }
 
-    private void Pick(bool icon, int choice)
+    private ChoiceGrid GridOf(int row)
     {
-        if (choice == (icon ? _draft.Icon : _draft.Colour))
-            return;
-        if (icon)
-            _draft.Icon = choice;
-        else
-            _draft.Colour = choice;
-        ConsoleUIController.Instance.PlayUISFX(SoundEvents.UIFocus);
+        return row switch
+        {
+            IconRow => _icons,
+            ColourRow => _colours,
+            _ => null,
+        };
+    }
+
+    private void FocusRow(int row)
+    {
+        List.SetFocusId(row);
+        HighlightChosen();
+    }
+
+    private void FocusAt(int row, float x, float y)
+    {
+        if (List.FocusId() != row)
+            FocusRow(row);
+        if (GridOf(row) is { } grid)
+            grid.Highlighted = grid.At(x, y);
+    }
+
+    private void HighlightChosen()
+    {
+        _icons.Highlighted = _draft.Icon;
+        _colours.Highlighted = _draft.Colour;
     }
 
     private void RequestName()
