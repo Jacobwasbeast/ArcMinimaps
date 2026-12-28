@@ -105,11 +105,14 @@ internal sealed class MapPen
         return Math.Max(Painter.Width(first), second == null ? 0 : Painter.Width(second)) + 7;
     }
 
+    internal float Snap(float place) => MathF.Round(place / Painter.Pixel) * Painter.Pixel;
+
     internal void Tag(string first, string second, float centreX, float y, bool strong)
     {
         float width = TagWidth(first, second);
         int height = second == null ? 11 : 20;
-        float x0 = MathF.Round(centreX - width / 2);
+        float x0 = Snap(centreX - (int)(width / 2));
+        y = Snap(y);
         float x1 = x0 + width;
         Shade(x0 + 1, y + 1, x1 + 1, y + height + 1);
         Painter.Rect(x0, y + 1, x1, y + height - 1, Theme.Ink);
@@ -121,8 +124,8 @@ internal sealed class MapPen
 
         void Line(string text, float top, uint colour)
         {
-            int left = (int)(x0 + (width + 1 - Painter.Width(text)) / 2);
-            Painter.Text(text, left, (int)top, colour, false);
+            int inset = (int)((width + 1 - Painter.Width(text)) / 2);
+            Painter.Scaled(text, x0 + inset, top, 1, colour, false);
         }
     }
 
