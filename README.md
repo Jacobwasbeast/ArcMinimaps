@@ -37,7 +37,7 @@ Mobs without a face show as a dot.
 dotnet build -c Release
 ```
 
-ArcMinimaps needs ArcLoader and Arc API 0.69 or later.
+ArcMinimaps needs ArcLoader and Arc API 0.72 or later.
 
 ## License
 

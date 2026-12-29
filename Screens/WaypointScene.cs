@@ -1,10 +1,10 @@
 using System;
 using System.Globalization;
+using Arc.Api.Client.Screen;
 using ArcMinimaps.Drawing;
 using ArcMinimaps.Settings;
 using ArcMinimaps.Waypoints;
 using ConsolesForever.Client.Gui.Components;
-using ConsolesForever.Client.Gui.Components.Keyboard;
 using ConsolesForever.Client.Gui.Scenes;
 using ConsolesForever.Core;
 using ConsolesForever.Platform;
@@ -47,7 +47,6 @@ internal sealed class WaypointScene : UILegacyScene
     private float _placeTop;
     private float _buttonsTop;
     private bool _beside;
-    private bool _typing;
 
     internal WaypointScene(int pad, UILayer layer, WaypointDraft draft) : base(pad, layer)
     {
@@ -73,12 +72,7 @@ internal sealed class WaypointScene : UILegacyScene
         base.Destroy();
     }
 
-    public override void HandleDestroy()
-    {
-        KeyboardDock.Destroy(GetCallbackUniqueId());
-    }
-
-    public override bool InputBlocked() => _typing;
+    public override bool InputBlocked() => TextPrompt.IsOpen(this);
 
     public override bool HandleAction(int action, bool repeat, bool pressed, ref bool handled)
     {
@@ -130,7 +124,7 @@ internal sealed class WaypointScene : UILegacyScene
     public override void OnListPress(int id)
     {
         if (id == NameRow)
-            RequestName();
+            TextPrompt.Open(this, "gui.arcminimaps.name", _draft.Name, NameLimit, Rename);
         else if (id == IconRow)
             _draft.Icon = _icons.Highlighted;
         else if (id == ColourRow)
@@ -185,27 +179,6 @@ internal sealed class WaypointScene : UILegacyScene
         DrawButton(painter, SaveRow, focus);
         if (!_draft.IsNew)
             DrawButton(painter, DeleteRow, focus);
-    }
-
-    private static int NameReturned(object context, bool accepted)
-    {
-        ConsoleUIController.Instance.EnterCallbackIdCriticalSection();
-        if (ConsoleUIController.Instance.GetSceneFromCallbackId((uint)context) is WaypointScene scene)
-        {
-            scene._typing = false;
-            if (accepted)
-            {
-                var text = new char[NameLimit + 1];
-                KeyboardDock.GetText(text, NameLimit);
-                int length = Array.IndexOf(text, '\0');
-                string name = new string(text, 0, length < 0 ? text.Length : length).Trim();
-                if (name.Length > 0)
-                    scene._draft.Name = name;
-            }
-        }
-
-        ConsoleUIController.Instance.LeaveCallbackIdCriticalSection();
-        return 0;
     }
 
     private static int DeleteReturned(object context, int pad, MessageResult result)
@@ -346,13 +319,10 @@ internal sealed class WaypointScene : UILegacyScene
         _colours.Highlighted = _draft.Colour;
     }
 
-    private void RequestName()
+    private void Rename(string name)
     {
-        _typing = true;
-        uint busy = KeyboardDock.RequestKeyboard(L10N.GetString("gui.arcminimaps.name"), _draft.Name, (uint)PlayerId,
-            NameLimit, NameReturned, GetCallbackUniqueId(), KeyboardMode.KeyboardMode0);
-        if (busy != 0)
-            _typing = false;
+        if (name.Length > 0)
+            _draft.Name = name;
     }
 
     private void Save()
