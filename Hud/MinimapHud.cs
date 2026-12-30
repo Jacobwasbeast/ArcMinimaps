@@ -6,6 +6,7 @@ using ConsolesForever.Client;
 using ConsolesForever.Client.Gui.Components;
 using ConsolesForever.Client.Gui.Hud;
 using ConsolesForever.Client.Gui.Scenes;
+using ConsolesForever.Client.Gui.Screens;
 using ConsolesForever.Client.Players;
 using ConsolesForever.Client.Renderer.State;
 using ConsolesForever.Network;
@@ -36,7 +37,7 @@ internal static class MinimapHud
         bool small = player.Viewport != (int)ViewportType.FullScreen;
         if (settings.Has(MapOptions.WorldWaypoints))
             WaypointSigns.Draw(context, player, settings, small);
-        if (!settings.Has(MapOptions.ShowMinimap))
+        if (!settings.Has(MapOptions.ShowMinimap) || ChatScreen.IsOpen(pad))
             return;
 
         HUDScene hud = ConsoleUIController.Instance.Groups[(int)ConsoleUIController.Instance.GetGroup(pad)].Hud;
