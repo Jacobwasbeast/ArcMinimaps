@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -109,7 +110,17 @@ internal static class MobFaces
             var id = new Identifier(space, File);
             if (!resources.ContainsResource(id))
                 continue;
-            JsonValue root = JsonText.Parse(Encoding.Latin1.GetString(resources.GetResource(id).GetBytes()));
+            JsonValue root;
+            try
+            {
+                root = JsonText.Parse(Encoding.Latin1.GetString(resources.GetResource(id).GetBytes()));
+            }
+            catch (FormatException e)
+            {
+                Log.Warn(Minimaps.Id, "Skipped the minimap faces in " + id + ": " + e.Message);
+                continue;
+            }
+
             foreach (KeyValuePair<string, JsonValue> entry in root.Members)
             {
                 MobFace face = Read(entry.Value);
@@ -151,7 +162,7 @@ internal static class MobFaces
             copies.Add(numbers);
         }
 
-        var name = new Identifier(texture.Text);
-        return new MobFace(name.GetNamespace() + "/" + name.GetPath(), background, copies);
+        Identifier name = Identifier.TryParse(texture.Text);
+        return name == null ? null : new MobFace(name.GetNamespace() + "/" + name.GetPath(), background, copies);
     }
 }
