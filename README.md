@@ -37,8 +37,11 @@ Mobs without a face show as a dot.
 dotnet build -c Release
 ```
 
+Put this folder inside another one, such as `ArcMods`, with `ArcLoader`, `ArcLoaderAPI` and `ConsolesForever` beside that
+one. If they are somewhere else, set `ArcLoaderDir`, `ArcApiDir` and `ArcGameDir`.
+
 ArcMinimaps needs ArcLoader and Arc API 0.72 or later.
 
 ## License
 
-GPL 3.0 or later.
+GPL 3.0 or later. See [LICENSE](LICENSE).
